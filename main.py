@@ -40,12 +40,16 @@ def main(page: ft.Page):
         shadow=ft.BoxShadow(blur_radius=22, color="#3338d6ff"),
         content=ft.Stack(
             controls=[
-                ft.Image(
-                    src=HERO_IMG,
+                ft.Container(
                     width=420,
                     height=205,
-                    fit=ft.BoxFit.CONTAIN,
                     alignment=ft.Alignment(0, -0.15),
+                    content=ft.Image(
+                        src=HERO_IMG,
+                        width=420,
+                        height=205,
+                        fit=ft.BoxFit.CONTAIN,
+                    ),
                 ),
                 ft.Container(
                     alignment=ft.Alignment(0, 1),
