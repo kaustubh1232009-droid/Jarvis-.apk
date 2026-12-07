@@ -44,7 +44,7 @@ def main(page: ft.Page):
                     src=HERO_IMG,
                     width=420,
                     height=205,
-                    fit=ft.ImageFit.CONTAIN,
+                    fit=ft.BoxFit.CONTAIN,
                     alignment=ft.Alignment(0, -0.15),
                 ),
                 ft.Container(
@@ -362,7 +362,7 @@ def main(page: ft.Page):
         controls=[
             ft.Image(
                 src=EDGE_IMG,
-                fit=ft.ImageFit.FILL,
+                fit=ft.BoxFit.FILL,
                 expand=True,
             ),
             ft.Container(
