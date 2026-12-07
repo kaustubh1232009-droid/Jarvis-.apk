@@ -16,7 +16,6 @@ def main(page: ft.Page):
     page.bgcolor = "#000000"
     page.padding = 0
 
-    # Exact filenames inside your GitHub assets/ folder:
     HERO_IMG = "1000359930.jpg"
     EDGE_IMG = "1000359929.jpg"
 
@@ -32,7 +31,6 @@ def main(page: ft.Page):
     is_listening = False
     active_stage = "READY"
 
-    # --- 1. TOP FULL-WIDTH JARVIS HELMET + ARC REACTOR HERO ---
     hero = ft.Container(
         height=205,
         border_radius=8,
@@ -80,7 +78,6 @@ def main(page: ft.Page):
         ),
     )
 
-    # --- LEFT COLUMN (GRID -> LISTENING WAVE -> COMMANDS) ---
     left_grid_box = ft.Container(
         height=42,
         padding=6,
@@ -179,7 +176,6 @@ def main(page: ft.Page):
         controls=[left_grid_box, left_wave_box, left_commands_box],
     )
 
-    # --- RIGHT COLUMN (CORE RADAR -> SYSTEM STATUS -> TODAY) ---
     stage_dots = {}
     stage_rows = []
     for st in ["ANALYZING", "PROCESSING", "LEARNING", "READY"]:
@@ -282,7 +278,6 @@ def main(page: ft.Page):
         controls=[right_radar_box, right_status_box, right_today_box],
     )
 
-    # --- 3. BOTTOM FULL-WIDTH PILL MIC BAR ---
     def activate_voice(e):
         nonlocal is_listening, active_stage, voice_level
         is_listening = True
@@ -324,7 +319,74 @@ def main(page: ft.Page):
         ),
     )
 
-    # --- LIVE WAVEFORM & TELEMETRY LOOP ---
     async def hud_loop():
-        nonlocal voice
-        
+        nonlocal voice_level, is_listening, active_stage
+        tick = 0
+        while True:
+            tick += 1
+            if tick % 4 == 0:
+                try:
+                    raw = hit_api("/status", timeout=0.5)
+                    r = json.loads(raw)
+                    cpu_bar.value = r["cpu"] / 100
+                    cpu_txt.value = f"{r['cpu']}%"
+                    ram_bar.value = r["ram"] / 100
+                    ram_txt.value = f"{r['ram']}%"
+                    sto_bar.value = r["storage"] / 100
+                    sto_txt.value = f"{r['storage']}%"
+                    voice_level = r["level"]
+                    is_listening = r["listening"]
+                    active_stage = r["status"]
+                except Exception:
+                    pass
+
+            mid = num_bars // 2
+            for i, bar in enumerate(wave_bars):
+                dist = abs(i - mid) / mid
+                envelope = math.cos(dist * (math.pi / 2)) ** 2.0
+                ripple = abs(math.sin((tick * 0.6) + (i * 0.42)))
+                amp = voice_level if is_listening else 0.16
+                bar.height = max(2, int(42 * envelope * ripple * amp))
+
+            for st, dot in stage_dots.items():
+                dot.color = CYAN if st == active_stage else "#1c4966"
+
+            now_live = datetime.datetime.now()
+            date_txt.value = now_live.strftime("%a, %b %d, %Y").upper()
+            time_txt.value = now_live.strftime("%I:%M %p")
+            page.update()
+            await asyncio.sleep(0.15)
+
+    root_stack = ft.Stack(
+        expand=True,
+        controls=[
+            ft.Image(
+                src=EDGE_IMG,
+                fit=ft.ImageFit.FILL,
+                expand=True,
+            ),
+            ft.Container(
+                expand=True,
+                padding=ft.Padding.symmetric(horizontal=12, vertical=10),
+                content=ft.Column(
+                    spacing=6,
+                    scroll=ft.ScrollMode.AUTO,
+                    controls=[
+                        hero,
+                        ft.Row(
+                            spacing=6,
+                            vertical_alignment=ft.CrossAxisAlignment.START,
+                            controls=[left_column, right_column],
+                        ),
+                        mic_bar,
+                    ],
+                ),
+            ),
+        ],
+    )
+
+    page.add(ft.Container(expand=True, content=root_stack))
+    page.run_task(hud_loop)
+
+ft.run(main)
+    
