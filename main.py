@@ -54,7 +54,7 @@ def main(page: ft.Page):
                     ),
                 ),
                 ft.Container(
-                    padding=ft.padding.symmetric(horizontal=26, vertical=5),
+                    padding=ft.Padding.symmetric(horizontal=26, vertical=5),
                     border_radius=8,
                     border=ft.Border.all(1.5, CYAN),
                     bgcolor="#081c30",
@@ -160,7 +160,7 @@ def main(page: ft.Page):
 
     def cmd_btn(icon, label, key):
         return ft.Container(
-            padding=ft.padding.symmetric(vertical=4, horizontal=4),
+            padding=ft.Padding.symmetric(vertical=4, horizontal=4),
             border_radius=6,
             ink=True,
             on_click=send_cmd(key, label),
@@ -268,7 +268,7 @@ def main(page: ft.Page):
             page.update()
 
     mic_bar = ft.Container(
-        padding=ft.padding.symmetric(horizontal=12, vertical=8),
+        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
         border_radius=30,
         border=ft.Border.all(2, CYAN),
         bgcolor="#071c30",
