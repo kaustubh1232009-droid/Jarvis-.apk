@@ -13,119 +13,99 @@ def hit_api(endpoint, timeout=1.5):
 
 def main(page: ft.Page):
     page.title = "J.A.R.V.I.S"
-    page.bgcolor = "#030a14"
-    page.padding = 10
-    page.scroll = ft.ScrollMode.AUTO
+    page.bgcolor = "#000000"
+    page.padding = 0
 
-    CYAN = "#00f0ff"
-    BORDER = "#5500f0ff"
-    CARD = "#061322"
+    # Exact filenames inside your GitHub assets/ folder:
+    HERO_IMG = "1000359930.jpg"
+    EDGE_IMG = "1000359929.jpg"
 
-    voice_level = 0.1
+    CYAN = "#38d6ff"
+    CYAN_BRIGHT = "#8be9ff"
+    CYAN_GLOW = "#4438d6ff"
+    BORDER = "#5538d6ff"
+    CARD = "#cc050d17"
+    BAR_BG = "#0b2036"
+    TEXT_MAIN = "#dff6ff"
+
+    voice_level = 0.12
     is_listening = False
     active_stage = "READY"
 
+    # --- 1. TOP FULL-WIDTH JARVIS HELMET + ARC REACTOR HERO ---
     hero = ft.Container(
-        padding=12,
-        border_radius=12,
-        border=ft.Border.all(1.5, CYAN),
-        bgcolor=CARD,
-        shadow=ft.BoxShadow(blur_radius=20, color="#4400f0ff"),
-        content=ft.Column(
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=8,
+        height=205,
+        border_radius=8,
+        border=ft.Border.all(1, BORDER),
+        bgcolor="#00000000",
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+        shadow=ft.BoxShadow(blur_radius=22, color="#3338d6ff"),
+        content=ft.Stack(
             controls=[
+                ft.Image(
+                    src=HERO_IMG,
+                    width=420,
+                    height=205,
+                    fit=ft.ImageFit.CONTAIN,
+                    alignment=ft.Alignment(0, -0.15),
+                ),
                 ft.Container(
-                    width=105,
-                    height=105,
-                    border_radius=53,
-                    border=ft.Border.all(3, CYAN),
-                    bgcolor="#092138",
-                    alignment=ft.Alignment(0, 0),
-                    shadow=ft.BoxShadow(blur_radius=25, color="#7700f0ff"),
+                    alignment=ft.Alignment(0, 1),
+                    height=205,
+                    gradient=ft.LinearGradient(
+                        begin=ft.Alignment(0, 0.35),
+                        end=ft.Alignment(0, 1.0),
+                        colors=["#00000000", "#bb000000", "#ee000000"],
+                    ),
+                ),
+                ft.Container(
+                    alignment=ft.Alignment(0, 0.95),
                     content=ft.Container(
-                        width=58,
-                        height=58,
-                        border_radius=29,
-                        border=ft.Border.all(2, "#ffffff"),
-                        bgcolor="#2200f0ff",
-                        alignment=ft.Alignment(0, 0),
-                        content=ft.Icon(ft.Icons.SHIELD_MOON, color=CYAN, size=30),
+                        padding=ft.Padding.symmetric(horizontal=26, vertical=4),
+                        border_radius=6,
+                        border=ft.Border.all(1.2, CYAN),
+                        bgcolor="#e604101e",
+                        shadow=ft.BoxShadow(blur_radius=16, color=CYAN_GLOW),
+                        content=ft.Column(
+                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                            spacing=1,
+                            controls=[
+                                ft.Text("J A R V I S", size=19, weight=ft.FontWeight.BOLD, color="#ffffff"),
+                                ft.Text("YOUR AI ASSISTANT", size=7.5, color=CYAN, weight=ft.FontWeight.W_600),
+                            ],
+                        ),
                     ),
                 ),
-                ft.Container(
-                    padding=ft.Padding.symmetric(horizontal=26, vertical=5),
-                    border_radius=8,
-                    border=ft.Border.all(1.5, CYAN),
-                    bgcolor="#081c30",
-                    content=ft.Column(
-                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                        spacing=1,
-                        controls=[
-                            ft.Text("J A R V I S", size=20, weight=ft.FontWeight.BOLD, color="#ffffff"),
-                            ft.Text("YOUR AI ASSISTANT", size=8, color=CYAN, weight=ft.FontWeight.W_600),
-                        ],
-                    ),
-                ),
+            ]
+        ),
+    )
+
+    # --- LEFT COLUMN (GRID -> LISTENING WAVE -> COMMANDS) ---
+    left_grid_box = ft.Container(
+        height=42,
+        padding=6,
+        border_radius=6,
+        border=ft.Border.all(1, BORDER),
+        bgcolor=CARD,
+        alignment=ft.Alignment(0, 0),
+        content=ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_EVENLY,
+            controls=[
+                ft.Container(width=1, height=26, bgcolor="#2238d6ff") for _ in range(14)
             ],
         ),
     )
 
-    stage_dots = {}
-    stage_rows = []
-    for st in ["ANALYZING", "PROCESSING", "LEARNING", "READY"]:
-        dot = ft.Icon(ft.Icons.RADIO_BUTTON_CHECKED, size=12, color=CYAN if st == "READY" else "#1f4d66")
-        stage_dots[st] = dot
-        stage_rows.append(
-            ft.Row(spacing=6, controls=[dot, ft.Text(st, size=9, color="#d6f7ff", weight=ft.FontWeight.W_500)])
-        )
-
-    radar_row = ft.Row(
-        spacing=8,
-        controls=[
-            ft.Container(
-                expand=1,
-                height=86,
-                border_radius=10,
-                border=ft.Border.all(1, BORDER),
-                bgcolor=CARD,
-                alignment=ft.Alignment(0, 0),
-                content=ft.Icon(ft.Icons.GRAPHIC_EQ, color="#256d85", size=44),
-            ),
-            ft.Container(
-                expand=1,
-                height=86,
-                padding=8,
-                border_radius=10,
-                border=ft.Border.all(1, BORDER),
-                bgcolor=CARD,
-                content=ft.Row(
-                    spacing=8,
-                    controls=[
-                        ft.Container(
-                            width=44,
-                            height=44,
-                            border_radius=22,
-                            border=ft.Border.all(2, CYAN),
-                            alignment=ft.Alignment(0, 0),
-                            content=ft.Icon(ft.Icons.PUBLIC, color=CYAN, size=24),
-                        ),
-                        ft.Column(spacing=3, alignment=ft.MainAxisAlignment.CENTER, controls=stage_rows),
-                    ],
-                ),
-            ),
-        ],
-    )
-
-    listen_title = ft.Text("STANDBY...", size=11, color=CYAN, weight=ft.FontWeight.BOLD)
-    num_bars = 33
+    listen_title = ft.Text("LISTENING...", size=10, color=CYAN_BRIGHT, weight=ft.FontWeight.W_600)
+    num_bars = 29
     wave_bars = [
-        ft.Container(width=3.5, height=4, bgcolor=CYAN, border_radius=2)
+        ft.Container(width=2.2, height=3, bgcolor=CYAN, border_radius=1)
         for _ in range(num_bars)
     ]
-    waveform_card = ft.Container(
-        padding=10,
-        border_radius=10,
+    left_wave_box = ft.Container(
+        height=88,
+        padding=8,
+        border_radius=6,
         border=ft.Border.all(1, BORDER),
         bgcolor=CARD,
         content=ft.Column(
@@ -136,92 +116,137 @@ def main(page: ft.Page):
                     controls=wave_bars,
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    height=38,
+                    height=44,
                 ),
             ],
         ),
     )
 
-    prompt_text = ft.Text("How can I help you, Sir?", size=14, color="#e6fbff", weight=ft.FontWeight.W_500)
+    prompt_text = ft.Text("How can I help you, Sir?", size=13.5, color=TEXT_MAIN, weight=ft.FontWeight.W_500)
 
     def send_cmd(cmd_key, label):
         def handler(e):
             nonlocal active_stage
             active_stage = "PROCESSING"
-            prompt_text.value = f"Running: {label}..."
+            prompt_text.value = f"{label}..."
             page.update()
             try:
                 hit_api(f"/cmd/{cmd_key}", timeout=2)
                 prompt_text.value = f"{label} executed"
             except Exception:
-                prompt_text.value = "Start Termux server first"
+                prompt_text.value = "Start Termux server"
             page.update()
         return handler
 
     def cmd_btn(icon, label, key):
         return ft.Container(
-            padding=ft.Padding.symmetric(vertical=4, horizontal=4),
-            border_radius=6,
+            padding=ft.Padding.symmetric(vertical=4, horizontal=2),
+            border_radius=4,
             ink=True,
             on_click=send_cmd(key, label),
             content=ft.Row(
                 spacing=6,
                 controls=[
-                    ft.Icon(icon, color=CYAN, size=14),
-                    ft.Text(label, size=9.5, color="#e0faff", weight=ft.FontWeight.W_500),
+                    ft.Icon(icon, color=CYAN, size=13),
+                    ft.Text(label, size=8.8, color=TEXT_MAIN, weight=ft.FontWeight.W_500),
                 ],
             ),
         )
 
-    commands_card = ft.Container(
-        expand=1,
-        padding=10,
-        border_radius=10,
+    left_commands_box = ft.Container(
+        padding=9,
+        border_radius=6,
         border=ft.Border.all(1, BORDER),
         bgcolor=CARD,
         content=ft.Column(
-            spacing=4,
+            spacing=3.5,
             controls=[
-                ft.Text("COMMANDS", size=11, color=CYAN, weight=ft.FontWeight.BOLD),
+                ft.Text("COMMANDS", size=10, color=CYAN_BRIGHT, weight=ft.FontWeight.W_600),
                 cmd_btn(ft.Icons.APPS, "OPEN APPS", "apps"),
                 cmd_btn(ft.Icons.SEARCH, "SEARCH WEB", "search"),
-                cmd_btn(ft.Icons.SETTINGS_REMOTE, "CONTROL SYSTEM", "system"),
+                cmd_btn(ft.Icons.TV, "CONTROL SYSTEM", "system"),
                 cmd_btn(ft.Icons.MUSIC_NOTE, "PLAY MUSIC", "music"),
                 cmd_btn(ft.Icons.INFO_OUTLINE, "GET INFORMATION", "info"),
-                cmd_btn(ft.Icons.FOLDER_OPEN, "MANAGE FILES", "files"),
-                cmd_btn(ft.Icons.AUTO_MODE, "AUTOMATE TASKS", "automate"),
+                cmd_btn(ft.Icons.FOLDER_OUTLINED, "MANAGE FILES", "files"),
+                cmd_btn(ft.Icons.SETTINGS_OUTLINED, "AUTOMATE TASKS", "automate"),
             ],
         ),
     )
 
-    cpu_bar = ft.ProgressBar(value=0.24, color=CYAN, bgcolor="#0d2a45", height=5, border_radius=3)
-    ram_bar = ft.ProgressBar(value=0.42, color=CYAN, bgcolor="#0d2a45", height=5, border_radius=3)
-    sto_bar = ft.ProgressBar(value=0.61, color=CYAN, bgcolor="#0d2a45", height=5, border_radius=3)
-    net_bar = ft.ProgressBar(value=0.86, color=CYAN, bgcolor="#0d2a45", height=5, border_radius=3)
+    left_column = ft.Column(
+        expand=1,
+        spacing=6,
+        controls=[left_grid_box, left_wave_box, left_commands_box],
+    )
 
-    cpu_txt = ft.Text("24%", size=9, color=CYAN)
-    ram_txt = ft.Text("42%", size=9, color=CYAN)
-    sto_txt = ft.Text("61%", size=9, color=CYAN)
-    net_txt = ft.Text("86%", size=9, color=CYAN)
+    # --- RIGHT COLUMN (CORE RADAR -> SYSTEM STATUS -> TODAY) ---
+    stage_dots = {}
+    stage_rows = []
+    for st in ["ANALYZING", "PROCESSING", "LEARNING", "READY"]:
+        dot = ft.Icon(
+            ft.Icons.RADIO_BUTTON_CHECKED,
+            size=10,
+            color=CYAN if st == "READY" else "#1c4966",
+        )
+        stage_dots[st] = dot
+        stage_rows.append(
+            ft.Row(spacing=5, controls=[dot, ft.Text(st, size=8, color=TEXT_MAIN, weight=ft.FontWeight.W_500)])
+        )
+
+    right_radar_box = ft.Container(
+        height=96,
+        padding=8,
+        border_radius=6,
+        border=ft.Border.all(1, BORDER),
+        bgcolor=CARD,
+        content=ft.Row(
+            spacing=8,
+            controls=[
+                ft.Container(
+                    width=54,
+                    height=54,
+                    border_radius=27,
+                    border=ft.Border.all(1.5, CYAN),
+                    bgcolor="#09223b",
+                    alignment=ft.Alignment(0, 0),
+                    shadow=ft.BoxShadow(blur_radius=12, color=CYAN_GLOW),
+                    content=ft.Icon(ft.Icons.PUBLIC, color=CYAN_BRIGHT, size=32),
+                ),
+                ft.Column(spacing=3.5, alignment=ft.MainAxisAlignment.CENTER, controls=stage_rows),
+            ],
+        ),
+    )
+
+    cpu_bar = ft.ProgressBar(value=0.24, color=CYAN, bgcolor=BAR_BG, height=4.5, border_radius=2)
+    ram_bar = ft.ProgressBar(value=0.42, color=CYAN, bgcolor=BAR_BG, height=4.5, border_radius=2)
+    sto_bar = ft.ProgressBar(value=0.61, color=CYAN, bgcolor=BAR_BG, height=4.5, border_radius=2)
+    net_bar = ft.ProgressBar(value=0.86, color=CYAN, bgcolor=BAR_BG, height=4.5, border_radius=2)
+
+    cpu_txt = ft.Text("24%", size=8.5, color=TEXT_MAIN)
+    ram_txt = ft.Text("42%", size=8.5, color=TEXT_MAIN)
+    sto_txt = ft.Text("61%", size=8.5, color=TEXT_MAIN)
+    net_txt = ft.Text("86%", size=8.5, color=TEXT_MAIN)
 
     def stat_row(title, bar, txt):
-        return ft.Column(
-            spacing=2,
+        return ft.Row(
+            spacing=6,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
-                ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[ft.Text(title, size=9, color="#b8ecff"), txt]),
-                bar,
+                ft.Container(width=52, content=ft.Text(title, size=8.2, color=TEXT_MAIN)),
+                ft.Container(expand=1, content=bar),
+                ft.Container(width=26, alignment=ft.Alignment(1, 0), content=txt),
             ],
         )
 
-    sys_card = ft.Container(
+    right_status_box = ft.Container(
         padding=9,
-        border_radius=10,
+        border_radius=6,
         border=ft.Border.all(1, BORDER),
         bgcolor=CARD,
         content=ft.Column(
-            spacing=4,
+            spacing=6,
             controls=[
-                ft.Text("SYSTEM STATUS", size=11, color=CYAN, weight=ft.FontWeight.BOLD),
+                ft.Text("SYSTEM STATUS", size=10, color=CYAN_BRIGHT, weight=ft.FontWeight.W_600),
                 stat_row("CPU", cpu_bar, cpu_txt),
                 stat_row("RAM", ram_bar, ram_txt),
                 stat_row("STORAGE", sto_bar, sto_txt),
@@ -231,121 +256,75 @@ def main(page: ft.Page):
     )
 
     now = datetime.datetime.now()
-    date_txt = ft.Text(now.strftime("%a, %b %d, %Y").upper(), size=8.5, color="#d8f8ff")
-    time_txt = ft.Text(now.strftime("%I:%M %p"), size=9.5, color=CYAN, weight=ft.FontWeight.BOLD)
+    date_txt = ft.Text(now.strftime("%a, %b %d, %Y").upper(), size=8.2, color=TEXT_MAIN)
+    time_txt = ft.Text(now.strftime("%I:%M %p"), size=8.5, color=TEXT_MAIN)
 
-    today_card = ft.Container(
+    right_today_box = ft.Container(
         padding=9,
-        border_radius=10,
+        border_radius=6,
         border=ft.Border.all(1, BORDER),
         bgcolor=CARD,
         content=ft.Column(
-            spacing=4,
+            spacing=5.5,
             controls=[
-                ft.Text("TODAY", size=11, color=CYAN, weight=ft.FontWeight.BOLD),
-                ft.Row(spacing=5, controls=[ft.Icon(ft.Icons.CALENDAR_TODAY, size=11, color=CYAN), date_txt]),
-                ft.Row(spacing=5, controls=[ft.Icon(ft.Icons.ACCESS_TIME, size=11, color=CYAN), time_txt]),
-                ft.Row(spacing=5, controls=[ft.Icon(ft.Icons.WB_SUNNY_OUTLINED, size=11, color=CYAN), ft.Text("28°C | Clear Sky", size=8.5, color="#d8f8ff")]),
-                ft.Row(spacing=5, controls=[ft.Icon(ft.Icons.LOCATION_ON_OUTLINED, size=11, color=CYAN), ft.Text("Kabnur, Maharashtra", size=8.5, color="#d8f8ff")]),
+                ft.Text("TODAY", size=10, color=CYAN_BRIGHT, weight=ft.FontWeight.W_600),
+                ft.Row(spacing=6, controls=[ft.Icon(ft.Icons.CALENDAR_TODAY_OUTLINED, size=11, color=CYAN), date_txt]),
+                ft.Row(spacing=6, controls=[ft.Icon(ft.Icons.ACCESS_TIME, size=11, color=CYAN), time_txt]),
+                ft.Row(spacing=6, controls=[ft.Icon(ft.Icons.CLOUD_OUTLINED, size=11, color=CYAN), ft.Text("28°C  |  Clear Sky", size=8.2, color=TEXT_MAIN)]),
+                ft.Row(spacing=6, controls=[ft.Icon(ft.Icons.LOCATION_ON_OUTLINED, size=11, color=CYAN), ft.Text("Kabnur, Maharashtra", size=8.2, color=TEXT_MAIN)]),
             ],
         ),
     )
 
+    right_column = ft.Column(
+        expand=1,
+        spacing=6,
+        controls=[right_radar_box, right_status_box, right_today_box],
+    )
+
+    # --- 3. BOTTOM FULL-WIDTH PILL MIC BAR ---
     def activate_voice(e):
         nonlocal is_listening, active_stage, voice_level
         is_listening = True
         active_stage = "ANALYZING"
-        voice_level = 0.85
+        voice_level = 0.92
         listen_title.value = "LISTENING..."
-        prompt_text.value = "Speak your command, Sir..."
+        prompt_text.value = "Listening, Sir..."
         page.update()
         try:
             hit_api("/run", timeout=2)
         except Exception:
             is_listening = False
-            listen_title.value = "OFFLINE — START TERMUX"
-            prompt_text.value = "Run python ~/jarvis_app.py"
+            listen_title.value = "STANDBY..."
+            prompt_text.value = "Start Termux server"
             page.update()
 
     mic_bar = ft.Container(
-        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
+        padding=ft.Padding.symmetric(horizontal=10, vertical=7),
         border_radius=30,
-        border=ft.Border.all(2, CYAN),
-        bgcolor="#071c30",
-        shadow=ft.BoxShadow(blur_radius=18, color="#5500f0ff"),
+        border=ft.Border.all(1.8, CYAN),
+        bgcolor="#dd051324",
+        shadow=ft.BoxShadow(blur_radius=18, color=CYAN_GLOW),
         on_click=activate_voice,
         content=ft.Row(
-            spacing=10,
+            spacing=12,
             controls=[
                 ft.Container(
-                    width=40,
-                    height=40,
-                    border_radius=20,
-                    border=ft.Border.all(2, CYAN),
-                    bgcolor="#1800f0ff",
+                    width=38,
+                    height=38,
+                    border_radius=19,
+                    border=ft.Border.all(1.5, CYAN_BRIGHT),
+                    bgcolor="#1c38d6ff",
                     alignment=ft.Alignment(0, 0),
                     content=ft.Icon(ft.Icons.MIC, color="#ffffff", size=20),
                 ),
-                prompt_text,
+                ft.Container(expand=1, content=prompt_text),
+                ft.Icon(ft.Icons.AUTO_AWESOME, color="#234e6e", size=18),
             ],
         ),
     )
 
+    # --- LIVE WAVEFORM & TELEMETRY LOOP ---
     async def hud_loop():
-        nonlocal voice_level, is_listening, active_stage
-        tick = 0
-        while True:
-            tick += 1
-            if tick % 4 == 0:
-                try:
-                    raw = hit_api("/status", timeout=0.5)
-                    r = json.loads(raw)
-                    cpu_bar.value = r["cpu"] / 100
-                    cpu_txt.value = f"{r['cpu']}%"
-                    ram_bar.value = r["ram"] / 100
-                    ram_txt.value = f"{r['ram']}%"
-                    sto_bar.value = r["storage"] / 100
-                    sto_txt.value = f"{r['storage']}%"
-                    voice_level = r["level"]
-                    is_listening = r["listening"]
-                    active_stage = r["status"]
-                except Exception:
-                    pass
-
-            mid = num_bars // 2
-            for i, bar in enumerate(wave_bars):
-                dist = abs(i - mid) / mid
-                envelope = math.cos(dist * (math.pi / 2)) ** 1.6
-                ripple = abs(math.sin((tick * 0.6) + (i * 0.45)))
-                amp = voice_level if is_listening else 0.14
-                bar.height = max(3, int(36 * envelope * ripple * amp))
-
-            for st, dot in stage_dots.items():
-                dot.color = CYAN if st == active_stage else "#1f4d66"
-
-            now_live = datetime.datetime.now()
-            date_txt.value = now_live.strftime("%a, %b %d, %Y").upper()
-            time_txt.value = now_live.strftime("%I:%M %p")
-            page.update()
-            await asyncio.sleep(0.15)
-
-    page.add(
-        ft.Column(
-            spacing=8,
-            controls=[
-                hero,
-                radar_row,
-                waveform_card,
-                ft.Row(
-                    spacing=8,
-                    vertical_alignment=ft.CrossAxisAlignment.START,
-                    controls=[commands_card, ft.Column(expand=1, spacing=8, controls=[sys_card, today_card])],
-                ),
-                mic_bar,
-            ],
-        )
-    )
-    page.run_task(hud_loop)
-
-ft.run(main)
-    
+        nonlocal voice
+        
